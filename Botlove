@@ -1,0 +1,58 @@
+import asyncio
+import logging
+import numpy as np
+from scipy.stats import genpareto
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s -
+%(message)s')
+# Trading Parameters
+THRESHOLD = 0.02 # 2% price move threshold
+ODDS = 0.10 # 10% implied probability
+MAX_SPREAD = 0.005 # Maximum allowable spread
+prices = []
+returns = []
+def fit_distribution(extreme_returns):
+shape, loc, scale = genpareto.fit(extreme_returns)
+return shape, scale
+async def main():
+logging.info("Starting bot...")
+while True:
+try:
+# Simulated incoming tick data - replace with actual
+WebSocket feed
+data = {'price': 100.50, 'best_bid': 100.45, 'best_ask':
+100.55}
+price = data['price']
+best_bid = data['best_bid']
+best_ask = data['best_ask']
+prices.append(price)
+# Keep only the last 15 minutes of prices (assuming 1
+tick/sec)
+if len(prices) > 900:
+prices.pop(0)
+if len(prices) > 1:
+prev_price = prices[-2]
+return_value = np.log(price / prev_price)
+returns.append(return_value)
+# Filter for extreme returns exceeding the threshold extreme_returns = [r for r in returns if r >
+THRESHOLD]
+# Only fit distribution if we have enough data points
+if len(extreme_returns) > 10:
+shape, scale = fit_distribution(extreme_returns)
+prob = genpareto.sf(THRESHOLD, shape, loc=0,
+scale=scale)
+# Calculate edge and position size using
+Fractional Kelly
+edge = prob / ODDS
+pos_size = edge * 0.25
+spread = best_ask - best_bid
+if spread < MAX_SPREAD:
+logging.info(f"Criteria met. Placing order of
+size: {pos_size:.4f}")
+# Add your exchange API order execution
+function here
+except Exception as e:
+logging.error(f"Trade failed: {e}")
+await asyncio.sleep(1)
+if __name__ == "__main__":
+asyncio.run(main())
